@@ -4,6 +4,7 @@
 
 - **グラデーション厳禁**: `linear-gradient`, `radial-gradient` など CSS のグラデーションは一切使わないこと。背景・ボタン・テキスト装飾すべてソリッドカラーで表現する。
 - CSS カスタムプロパティ (`--hero-gradient` 等) にもグラデーション値を入れない。
+- **例外: FF7 テーマ**: `src/assets/themes/ff7.css` と、そこから読み込む materia-ui (`@bruceblay/materia-ui-css`) に限りグラデーションを許可する。FF7 メニューのウィンドウ表現を再現するため。ルールはすべて `:root[data-site-theme='ff7']` 配下に閉じ込め、既定の新聞デザインには持ち込まないこと。
 
 ## Color Scheme
 

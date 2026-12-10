@@ -1,0 +1,146 @@
+<ff7-info-panel>
+  <!-- FF7 のメニュー画面右下の小ウィンドウ群 (TIME / 所持数 / 現在地) とクレジット -->
+  <div class="mako-window ff7-status">
+    <dl class="ff7-stats">
+      <div class="mako-stat-row">
+        <dt class="mako-label">{t("ff7.status.time")}</dt>
+        <dd class="mako-num" aria-label={t("ff7.status.timeDescription")}>{state.time}</dd>
+      </div>
+      <div class="mako-stat-row">
+        <dt class="mako-label">{t("ff7.status.episodes")}</dt>
+        <dd class="mako-num">{state.episodeCount ?? '---'}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="mako-window ff7-location">
+    <span class="visually-hidden">{t("ff7.status.location")}: </span>{locationLabel()}
+  </div>
+
+  <aside class="mako-window ff7-credit" aria-label={t("ff7.credit.title")}>
+    <p class="mako-label">{t("ff7.credit.title")}</p>
+    <ul>
+      <li>
+        <a href="https://materia-ui.com" target="_blank" rel="noopener noreferrer">{t("ff7.credit.ui")}</a>
+      </li>
+      <li>
+        <a href="https://fontstruct.com/fontstructors/caveras" target="_blank" rel="noopener noreferrer">{t("ff7.credit.font")}</a>
+        (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 3.0</a>)
+      </li>
+      <li>{t("ff7.credit.dotFont")}</li>
+    </ul>
+    <p class="ff7-disclaimer">{t("ff7.credit.disclaimer")}</p>
+    <p class="ff7-copyright">&copy; {currentYear} kkeeth. <a href="/privacy">{t("footer.legal.privacy")}</a></p>
+  </aside>
+
+  <script>
+    import { getFeed } from '@/utils/newspaper';
+
+    const SESSION_KEY = 'ff7-play-started-at';
+
+    /** FF7 のプレイ時間のように、このサイトに来てからの経過時間を数える */
+    function sessionStartedAt() {
+      const saved = Number(sessionStorage.getItem(SESSION_KEY));
+      if (saved) return saved;
+      const now = Date.now();
+      sessionStorage.setItem(SESSION_KEY, String(now));
+      return now;
+    }
+
+    function formatPlayTime(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
+    }
+
+    export default {
+      currentYear: new Date().getFullYear(),
+      state: {
+        time: '00:00:00',
+        episodeCount: null,
+      },
+      onBeforeMount() {
+        this._startedAt = sessionStartedAt();
+        this.state.time = formatPlayTime(Date.now() - this._startedAt);
+      },
+      async onMounted() {
+        this._timer = setInterval(() => {
+          this.update({ time: formatPlayTime(Date.now() - this._startedAt) });
+        }, 1000);
+
+        try {
+          const episodes = await getFeed();
+          this.update({ episodeCount: episodes.length });
+        } catch (error) {
+          console.error('Failed to load the episode feed', error);
+        }
+      },
+      onBeforeUnmount() {
+        clearInterval(this._timer);
+      },
+      locationLabel() {
+        // エピソード詳細はナビに無いので、親の「バックナンバー」として表示する
+        const page = this.props.active === 'episode-detail' ? 'episodes' : this.props.active;
+        return page ? this.t('newspaper.nav.' + page) : '';
+      },
+    }
+  </script>
+
+  <style>
+    :host {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .ff7-stats {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .ff7-stats dd {
+      margin: 0;
+    }
+
+    .ff7-location {
+      text-align: right;
+    }
+
+    /* .mako-window の Reactor7 (字面が小さい) では小さい文字が読めないため、本文の書体にする */
+    .ff7-credit {
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+
+    .ff7-credit .mako-label {
+      margin: 0 0 6px;
+    }
+
+    .ff7-credit ul {
+      margin: 0 0 6px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ff7-credit a {
+      color: var(--mako-ink-label);
+    }
+
+    .ff7-disclaimer,
+    .ff7-copyright {
+      margin: 6px 0 0;
+      color: var(--ink-faint);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  </style>
+</ff7-info-panel>

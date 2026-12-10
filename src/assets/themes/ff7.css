@@ -1,0 +1,327 @@
+/*
+ * FF7 テーマ (materia-ui)
+ * <html data-site-theme="ff7"> のときだけ有効。theme-store から動的に読み込む。
+ *
+ * NOTE: CLAUDE.md の「グラデーション厳禁」の例外。
+ *   FF7 メニューのウィンドウ表現 (4 隅グラデーション + 銀のベベル枠) を再現するため、
+ *   このファイルと materia-ui の CSS に限りグラデーションを許可している。
+ */
+@import '@bruceblay/materia-ui-css';
+
+/*
+ * Reactor7 は字面が小さい (materia-ui も 32px 前提) ため、
+ * 和文フォントと混ぜて組んでも大きさが揃うよう size-adjust した別名を用意する
+ */
+@font-face {
+  font-family: 'Reactor7 Site';
+  src: url('../../../node_modules/@bruceblay/materia-ui-css/dist/fonts/Reactor7.woff')
+    format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 150%;
+}
+
+:root[data-site-theme='ff7'] {
+  /* サイトのトークン → FF7 メニューの配色 */
+  --desk: var(--mako-ground);
+  --paper: var(--mako-win-br);
+  --paper-deep: #10124a;
+  --ink: var(--mako-ink);
+  --ink-soft: #d4d6e2;
+  --ink-faint: #a8aac0;
+  --rule: var(--mako-border-light);
+  --accent: var(--mako-ink-label);
+  --accent-soft: rgba(56, 200, 232, 0.15);
+  --box-bg: rgba(0, 0, 0, 0.25);
+  --on-accent: #000;
+
+  /* 和文はドット系の DotGothic16、欧文の見出しは Reactor7 */
+  --font-ff7-jp: 'DotGothic16', 'Hiragino Kaku Gothic ProN', 'Yu Gothic',
+    monospace;
+  --font-body: var(--font-ff7-jp);
+  --font-display: 'Reactor7 Site', var(--font-ff7-jp);
+  --font-masthead: var(--font-display);
+  --font-label: var(--mako-font-pixel), var(--font-ff7-jp);
+  --heading-weight: 400;
+
+  /* FF7 のウィンドウ (materia-ui .mako-window と同じ表現) */
+  --ff7-window-bg: radial-gradient(ellipse 95% 95% at 0% 0%, var(--mako-win-tl) 0%, transparent 74%),
+    radial-gradient(ellipse 95% 95% at 100% 0%, var(--mako-win-tr) 0%, transparent 74%),
+    radial-gradient(ellipse 95% 95% at 0% 100%, var(--mako-win-bl) 0%, transparent 74%),
+    radial-gradient(ellipse 95% 95% at 100% 100%, var(--mako-win-br) 0%, transparent 74%),
+    linear-gradient(135deg, var(--mako-win-tl), var(--mako-win-br));
+  --ff7-window-shadow: inset 0 0 0 1px var(--mako-border-mid),
+    inset 0 0 0 2px var(--mako-border-inner),
+    inset 0 0 0 3px var(--mako-border-shadow),
+    0 0 0 1px var(--mako-border-slope),
+    0 0 0 2px var(--mako-border-outer),
+    0 3px 10px #000000bf;
+
+  /* Shoelace */
+  --sl-input-background-color: var(--paper-deep);
+  --sl-input-background-color-hover: var(--paper-deep);
+  --sl-input-background-color-focus: var(--paper-deep);
+  --sl-input-border-color: var(--mako-border-mid);
+  --sl-input-border-color-hover: var(--mako-border-light);
+  --sl-input-border-color-focus: var(--accent);
+  --sl-input-color: var(--ink);
+  --sl-input-color-hover: var(--ink);
+  --sl-input-color-focus: var(--ink);
+  --sl-input-placeholder-color: var(--ink-faint);
+  --sl-input-label-color: var(--ink);
+  --sl-panel-background-color: var(--paper);
+  --sl-panel-border-color: var(--mako-border-light);
+  --sl-color-neutral-700: var(--ink);
+  --sl-border-radius-small: var(--mako-radius);
+  --sl-border-radius-medium: var(--mako-radius);
+  --sl-border-radius-large: var(--mako-radius);
+
+  color-scheme: dark;
+}
+
+:root[data-site-theme='ff7'] body {
+  background: var(--mako-ground);
+  color: var(--ink);
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ── レイアウト: FF7 のメニュー画面 ──
+   左: 本文の大ウィンドウ / 右上: コマンド / 右下: TIME・現在地・クレジット
+   (新聞の題字ヘッダーと奥付フッターは app.riot 側で描画しない) */
+
+:root[data-site-theme='ff7'] .sheet {
+  max-width: 1280px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+:root[data-site-theme='ff7'] .ff7-shell .sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'main command'
+    'main info';
+  gap: 16px 20px;
+  align-items: start;
+}
+
+:root[data-site-theme='ff7'] .ff7-shell ff7-command-menu {
+  grid-area: command;
+}
+
+:root[data-site-theme='ff7'] .ff7-shell ff7-info-panel {
+  grid-area: info;
+}
+
+:root[data-site-theme='ff7'] .ff7-shell :is(.app, .row) {
+  grid-area: main;
+  min-width: 0;
+}
+
+:root[data-site-theme='ff7'] .main-content,
+:root[data-site-theme='ff7'] sl-card::part(base) {
+  background: var(--ff7-window-bg);
+  border: 2px solid var(--mako-border-light);
+  border-radius: var(--mako-radius);
+  box-shadow: var(--ff7-window-shadow);
+}
+
+:root[data-site-theme='ff7'] .main-content {
+  padding: clamp(14px, 2.6vw, 28px) clamp(14px, 3vw, 32px);
+}
+
+/* サイドの小ウィンドウは .mako-window の 32px 前提の文字組みを、サイトの文字サイズに合わせる */
+:root[data-site-theme='ff7'] :is(ff7-command-menu, ff7-info-panel) .mako-window:not(.ff7-credit) {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+:root[data-site-theme='ff7'] .mako-label {
+  font-size: 0.9375rem;
+}
+
+/* 狭い画面: コマンド → 本文 → 情報 の順に縦積み */
+@media (max-width: 860px) {
+  :root[data-site-theme='ff7'] .ff7-shell .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'command'
+      'main'
+      'info';
+  }
+
+  :root[data-site-theme='ff7'] .ff7-shell ff7-command-menu .mako-list:first-of-type {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+
+  :root[data-site-theme='ff7'] .ff7-shell ff7-command-menu .mako-window {
+    font-size: 1rem;
+  }
+
+  :root[data-site-theme='ff7'] .ff7-shell ff7-command-menu .mako-list-item {
+    white-space: nowrap;
+  }
+}
+
+/* 各ページは全幅表示前提の大きな余白を持つので、メインウィンドウ内では詰める */
+:root[data-site-theme='ff7'] :is(.contact-page, .privacy-page, .episode-detail) {
+  padding: 0.5rem 0;
+}
+
+:root[data-site-theme='ff7'] .contact-layout {
+  gap: 2.5rem;
+}
+
+/* ── 見出し: シアンのラベル + ■ を FF7 の指カーソルに ── */
+
+:root[data-site-theme='ff7'] :is(h1, h2, h3, h4, .page-title, .section-title) {
+  text-shadow: var(--mako-text-shadow);
+  font-weight: 400;
+}
+
+:root[data-site-theme='ff7'] :is(.section-label, .sec-head .sub, .sec-head .pg) {
+  font-family: var(--font-label);
+  color: var(--mako-ink-label);
+  text-shadow: 1.5px 1.5px 0 #000, 0 -0.5px 0 var(--mako-ink-label-hi);
+}
+
+:root[data-site-theme='ff7'] :is(.sec-head, .section-title) {
+  border-top-width: 2px;
+  border-bottom-color: var(--mako-border-inner);
+}
+
+:root[data-site-theme='ff7'] :is(.sec-head h2, .section-title)::before {
+  content: '';
+  display: inline-block;
+  width: 1.4em;
+  height: 0.9em;
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+  background: var(--mako-cursor-url) no-repeat center / contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 0 #000000d9);
+}
+
+/* ── リンク・ボタン ── */
+
+:root[data-site-theme='ff7'] a {
+  text-decoration-color: currentColor;
+}
+
+:root[data-site-theme='ff7'] sl-button::part(base) {
+  background: var(--ff7-window-bg);
+  border: 2px solid var(--mako-border-light);
+  border-radius: var(--mako-radius);
+  box-shadow: inset 0 0 0 1px var(--mako-border-mid),
+    inset 0 0 0 2px var(--mako-border-inner),
+    0 0 0 1px var(--mako-border-slope),
+    0 0 0 2px var(--mako-border-outer);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-shadow: var(--mako-text-shadow);
+}
+
+:root[data-site-theme='ff7'] sl-button:hover::part(base),
+:root[data-site-theme='ff7'] sl-button:focus-visible::part(base) {
+  background: var(--ff7-window-bg);
+  border-color: var(--mako-border-light);
+  color: var(--mako-ink-yellow);
+}
+
+:root[data-site-theme='ff7'] sl-button[variant='text']::part(base) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+:root[data-site-theme='ff7'] sl-button[disabled]::part(base) {
+  color: var(--mako-ink-muted);
+}
+
+/* お問い合わせの送信ボタン (白文字 + アクセント色ベタ) もウィンドウ風に */
+:root[data-site-theme='ff7'] .submit-button {
+  background: var(--ff7-window-bg);
+  border: 2px solid var(--mako-border-light);
+  border-radius: var(--mako-radius);
+  box-shadow: inset 0 0 0 1px var(--mako-border-mid),
+    inset 0 0 0 2px var(--mako-border-inner),
+    0 0 0 1px var(--mako-border-slope),
+    0 0 0 2px var(--mako-border-outer);
+  color: var(--ink);
+  text-shadow: var(--mako-text-shadow);
+}
+
+:root[data-site-theme='ff7'] .submit-button:hover:not(:disabled) {
+  background: var(--ff7-window-bg);
+  color: var(--mako-ink-yellow);
+}
+
+/* ── 個別ページの補正 ── */
+
+/* 各ページの土台の塗りを外し、本文ウィンドウの地を見せる */
+:root[data-site-theme='ff7']
+  :is(
+    .about-page,
+    .contact-page,
+    .podcast-page,
+    .episodes-section,
+    .premium-episodes,
+    .privacy-page,
+    .episode-detail
+  ) {
+  background: transparent;
+}
+
+/* 新聞では黒ベタの反転ブロック (--ink が白になるため) → 入れ子のウィンドウに */
+:root[data-site-theme='ff7'] :is(.latest-hero, .premium-episodes .hero, .hero-photo) {
+  background: var(--ff7-window-bg);
+  border: 2px solid var(--mako-border-light);
+  border-radius: var(--mako-radius);
+  box-shadow: var(--ff7-window-shadow);
+  color: var(--ink);
+}
+
+/* 白背景の箇所 */
+:root[data-site-theme='ff7'] .play-btn {
+  background: var(--ink);
+  color: var(--mako-win-tl);
+}
+
+:root[data-site-theme='ff7'] .form-select option {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:root[data-site-theme='ff7'] .privacy-page .lead {
+  background: var(--box-bg);
+}
+
+/* 黒アイコン (X / GitHub) は暗い背景で見えなくなるため白に */
+:root[data-site-theme='ff7'] .share-twitter,
+:root[data-site-theme='ff7'] .social-icon[href*='x.com'],
+:root[data-site-theme='ff7'] .social-icon[href*='twitter'],
+:root[data-site-theme='ff7'] .social-icon[href*='github'] {
+  color: var(--ink);
+}
+
+/* お問い合わせフォームの送信結果 */
+:root[data-site-theme='ff7'] .form-message.success {
+  color: var(--mako-ink-green);
+  background: var(--box-bg);
+  border-color: var(--mako-ink-green);
+}
+
+:root[data-site-theme='ff7'] .form-message.error {
+  color: var(--mako-ink-red);
+  background: var(--box-bg);
+  border-color: var(--mako-ink-red);
+}

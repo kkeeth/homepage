@@ -1,8 +1,8 @@
 <app>
-  <div class={'container page-' + (state.activePage || 'home')}>
+  <div class={'container page-' + (state.activePage || 'home') + (state.ff7 ? ' ff7-shell' : '')}>
     <div class="sheet">
     <router>
-      <my-header>
+      <my-header if={!state.ff7}>
         <nav slot="menu-nav" class="nav desktop-nav sections" aria-label={t("newspaper.nav.label")}>
           <a
             each={(page, index) in navPages()}
@@ -15,7 +15,7 @@
         </button>
       </my-header>
 
-      <sl-drawer placement="end" class="nav-drawer">
+      <sl-drawer if={!state.ff7} placement="end" class="nav-drawer">
         <nav class="nav mobile-nav">
           <ul>
             <li each={(page, index) in navPages()}>
@@ -33,14 +33,20 @@
         <not-found />
       </div>
 
+      <!-- FF7 テーマ: メニュー画面右側のコマンドウィンドウ -->
+      <ff7-command-menu if={state.ff7} pages={navPages()} active={state.activePage} />
+
       <div if={!state.showNotFound} class="app">
         <route each={page in state.pages} path={page.path}>
-          <main is={page.componentName} class="main-content" />
+          <main is={pageComponent(page)} class="main-content" />
           <scroll-top />
 
-          <my-footer />
+          <my-footer if={!state.ff7} />
         </route>
       </div>
+
+      <!-- FF7 テーマ: TIME / 現在地 / クレジットの小ウィンドウ -->
+      <ff7-info-panel if={state.ff7} active={state.activePage} />
     </router>
     </div>
   </div>
@@ -58,6 +64,9 @@
     import Contact from '@/pages/contact.riot'
     import Privacy from '@/pages/privacy.riot'
     import i18nStore from '@/stores/i18n-store';
+    import themeStore from '@/stores/theme-store';
+    // FF7 テーマの BGM / 効果音 (テーマ切り替えに連動して再生・停止する)
+    import '@/stores/sound-store';
 
     export default {
       components : {
@@ -77,6 +86,7 @@
         pages,
         showNotFound: false,
         activePage: null,
+        ff7: themeStore.isFf7(),
       },
       onBeforeMount() {
         this.anyRouteStream = route('(.*)')
@@ -90,6 +100,10 @@
       },
       navPages() {
         return pages.filter(p => !p.hidden)
+      },
+      /** FF7 テーマでは一面をメニュー画面のパーティ表示に差し替える */
+      pageComponent(page) {
+        return this.state.ff7 && page.componentName === 'home' ? 'ff7-home' : page.componentName
       },
       async onAnyRoute(path) {
         if (!path.pathname) {
@@ -114,6 +128,9 @@
       onMounted() {
         i18nStore.on('locale-changed', () => {
           this.update()
+        })
+        themeStore.on('theme-changed', () => {
+          this.update({ ff7: themeStore.isFf7() })
         })
       },
       onBeforeUnmount() {

@@ -1,0 +1,39 @@
+<theme-switcher>
+  <!-- 新聞デザインのヘッダーに置く切り替えボタン。FF7 テーマ中はコマンドメニュー側から戻す -->
+  <button
+    type="button"
+    class="theme-switcher"
+    title={t("theme.toFf7")}
+    onclick={toFf7}
+  >{t("theme.toFf7Short")}</button>
+
+  <script>
+    import themeStore from '@/stores/theme-store';
+
+    export default {
+      toFf7() {
+        themeStore.setTheme('ff7');
+      },
+    }
+  </script>
+
+  <style>
+    .theme-switcher {
+      background: var(--paper);
+      border: 1.5px solid var(--rule);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-switcher:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  </style>
+</theme-switcher>
