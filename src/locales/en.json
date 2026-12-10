@@ -340,6 +340,7 @@
       }
     },
     "contact": {
+      "label": "// SEND FREQUENCY",
       "title": "SIGNAL.",
       "desc1": "Slip your thoughts into the sound of rain and send them our way.",
       "desc2": "From technical questions to show feedback, or just casual chats you'd like someone to hear.",
@@ -529,6 +530,41 @@
       "social": "Contact",
       "founded": "Founded",
       "foundedValue": "March 2020"
+    }
+  },
+  "theme": {
+    "toFf7": "Switch to the FF7-style design",
+    "toFf7Short": "FF7"
+  },
+  "ff7": {
+    "menu": {
+      "label": "Menu",
+      "toNewspaper": "Back to paper",
+      "otherLanguage": "日本語",
+      "sound": "Sound"
+    },
+    "status": {
+      "time": "TIME",
+      "timeDescription": "Time spent on this site",
+      "episodes": "EP",
+      "location": "Location"
+    },
+    "home": {
+      "party": "Party (latest)",
+      "reserve": "Reserve",
+      "loading": "Loading…",
+      "error": "Could not load the episodes. Please try again later.",
+      "lv": "LV",
+      "hp": "HP",
+      "hpDescription": "Episode length (max 60 min)",
+      "viewAll": "View all episodes"
+    },
+    "credit": {
+      "title": "Credits",
+      "ui": "UI: materia-ui (MIT License)",
+      "font": "Font: Reactor7 by Caveras",
+      "dotFont": "Japanese: DotGothic16 (SIL OFL)",
+      "disclaimer": "Unofficial fan-made theme. Final Fantasy VII is a registered trademark of Square Enix Holdings Co., Ltd."
     }
   }
 }

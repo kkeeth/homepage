@@ -1,0 +1,321 @@
+<ff7-home>
+  <!--
+    FF7 テーマ時の一面。メニュー画面のパーティ表示に見立てて、
+    最新 3 回を「メンバー」(アートワーク = 顔、回数 = LV、収録時間 = HP) として並べる
+  -->
+  <section class="ff7-home">
+    <header class="ff7-home-head">
+      <h1 class="ff7-home-title">{t("newspaper.masthead.title")}<span class="fm">.fm</span></h1>
+      <p class="ff7-home-tagline">{t("footer.tagline")}</p>
+    </header>
+
+    <h2 class="mako-label ff7-section-label">{t("ff7.home.party")}</h2>
+
+    <p if={state.status === 'loading'} class="ff7-message">{t("ff7.home.loading")}</p>
+    <p if={state.status === 'error'} class="ff7-message mako-red">{t("ff7.home.error")}</p>
+
+    <ol if={state.status === 'ready'} class="ff7-party">
+      <li each={episode in party()} class="ff7-member">
+        <a
+          class="ff7-member-link"
+          href={detailPath(episode)}
+          onmouseenter={cursorSfx}
+          onfocus={cursorSfx}
+          onclick={confirmSfx}
+        >
+          <div class="mako-portrait">
+            <img src={episode.imageUrl} alt="" loading="lazy" width="94" height="104" />
+          </div>
+
+          <div class="ff7-member-body">
+            <p class="ff7-member-name">{title(episode)}</p>
+
+            <div class="ff7-member-lv">
+              <span class="mako-label">{t("ff7.home.lv")}</span>
+              <span class="mako-num">{level(episode)}</span>
+              <span class="ff7-member-date">{episode.pubDate}</span>
+            </div>
+
+            <div class="mako-gauge mako-gauge--thin">
+              <span class="mako-label" title={t("ff7.home.hpDescription")}>{t("ff7.home.hp")}</span>
+              <div class="mako-gauge-value-col">
+                <span class="mako-num">{clock(episode)}/{maxClock()}</span>
+                <div
+                  class="mako-gauge-track--thin"
+                  role="meter"
+                  aria-label={t("ff7.home.hpDescription")}
+                  aria-valuemin="0"
+                  aria-valuemax={MAX_SECONDS}
+                  aria-valuenow={seconds(episode)}
+                  aria-valuetext={clock(episode)}
+                >
+                  <div class="mako-gauge-fill--hp" style={'width:' + percent(episode) + '%'}></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </li>
+    </ol>
+
+    <template if={state.status === 'ready' && reserve().length}>
+      <h2 class="mako-label ff7-section-label">{t("ff7.home.reserve")}</h2>
+      <ul class="mako-list ff7-reserve">
+        <li each={episode in reserve()}>
+          <a
+            class="mako-list-item"
+            href={detailPath(episode)}
+            onmouseenter={cursorSfx}
+            onfocus={cursorSfx}
+            onclick={confirmSfx}
+          >
+            <span class="ff7-reserve-title">{title(episode)}</span>
+            <span class="mako-list-item-qty">{level(episode)}</span>
+          </a>
+        </li>
+      </ul>
+    </template>
+
+    <p class="ff7-home-more">
+      <a
+        class="mako-button mako-button--sm"
+        href="/episodes"
+        onmouseenter={cursorSfx}
+        onfocus={cursorSfx}
+        onclick={confirmSfx}
+      >{t("ff7.home.viewAll")}</a>
+    </p>
+  </section>
+
+  <script>
+    import {
+      getFeed,
+      parseSeason,
+      episodeId,
+      stripSeasonPrefix,
+      durationToSeconds,
+      formatClock,
+    } from '@/utils/newspaper';
+    import soundStore from '@/stores/sound-store';
+
+    const PARTY_SIZE = 3;
+    const RESERVE_SIZE = 5;
+    /** HP ゲージの最大値 (60 分) */
+    const MAX_SECONDS = 60 * 60;
+
+    export default {
+      MAX_SECONDS,
+      state: {
+        status: 'loading',
+        episodes: [],
+      },
+      async onMounted() {
+        try {
+          const episodes = await getFeed();
+          this.update({ status: 'ready', episodes });
+        } catch (error) {
+          console.error('Failed to load the episode feed', error);
+          this.update({ status: 'error' });
+        }
+      },
+      cursorSfx() {
+        soundStore.sfx('cursor');
+      },
+      confirmSfx() {
+        soundStore.sfx('confirm');
+      },
+      party() {
+        return this.state.episodes.slice(0, PARTY_SIZE);
+      },
+      reserve() {
+        return this.state.episodes.slice(PARTY_SIZE, PARTY_SIZE + RESERVE_SIZE);
+      },
+      detailPath(episode) {
+        return '/episodes/' + episodeId(episode);
+      },
+      title(episode) {
+        return stripSeasonPrefix(episode.title);
+      },
+      level(episode) {
+        const parsed = parseSeason(episode);
+        return parsed ? `${parsed.season}-${parsed.number}` : '--';
+      },
+      seconds(episode) {
+        return durationToSeconds(episode.duration);
+      },
+      clock(episode) {
+        return formatClock(this.seconds(episode));
+      },
+      maxClock() {
+        return formatClock(MAX_SECONDS);
+      },
+      percent(episode) {
+        return Math.min(100, Math.round((this.seconds(episode) / MAX_SECONDS) * 100));
+      },
+    }
+  </script>
+
+  <style>
+    :host {
+      display: block;
+    }
+
+    .ff7-home-head {
+      margin-bottom: 18px;
+    }
+
+    .ff7-home-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3.6vw, 2.25rem);
+      line-height: 1.3;
+    }
+
+    .ff7-home-title .fm {
+      font-size: 0.6em;
+    }
+
+    .ff7-home-tagline {
+      margin: 4px 0 0;
+      color: var(--ink-soft);
+    }
+
+    .ff7-section-label {
+      margin: 22px 0 8px;
+    }
+
+    .ff7-message {
+      margin: 12px 0;
+    }
+
+    .ff7-party {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ff7-member-link {
+      position: relative;
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      padding: 8px 8px 8px 44px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* 選択中のメンバーに指カーソル (materia-ui の .mako-list-item と同じ表現) */
+    .ff7-member-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 40px;
+      height: 26px;
+      margin-top: -13px;
+      background: var(--mako-cursor-url) no-repeat center / contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(2px 3px 1px #000000d9);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ff7-member-link:hover::before,
+    .ff7-member-link:focus-visible::before {
+      opacity: 1;
+      animation: 0.8s steps(2, end) infinite mako-cursor-bob;
+    }
+
+    .ff7-member-link:hover,
+    .ff7-member-link:focus-visible {
+      background: #ffffff0f;
+      outline: none;
+    }
+
+    .ff7-member-body {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      max-width: 420px;
+    }
+
+    .ff7-member-name {
+      margin: 0;
+      font-size: 1.125rem;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ff7-member-lv {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .ff7-member-date {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--ink-faint);
+    }
+
+    .ff7-reserve {
+      margin-left: 36px;
+    }
+
+    .ff7-reserve .mako-list-item {
+      gap: 16px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+      text-decoration: none;
+    }
+
+    .ff7-reserve .mako-list-item-qty {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .ff7-reserve-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ff7-home-more {
+      margin: 22px 0 0 28px;
+    }
+
+    .ff7-home-more .mako-button {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      line-height: 1.6;
+      text-decoration: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ff7-member-link:hover::before,
+      .ff7-member-link:focus-visible::before {
+        animation: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .ff7-member-link {
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 12px;
+        padding-left: 36px;
+      }
+
+      .ff7-member-link .mako-portrait {
+        width: 64px;
+        height: 72px;
+      }
+    }
+  </style>
+</ff7-home>

@@ -1,0 +1,129 @@
+<ff7-command-menu>
+  <!-- FF7 のメニュー画面右上のコマンドウィンドウ。サイトのナビゲーションを兼ねる -->
+  <nav class="mako-window ff7-command" aria-label={t("ff7.menu.label")}>
+    <ul class="mako-list">
+      <li each={page in props.pages}>
+        <a
+          href={page.path}
+          class="mako-list-item"
+          data-selected={props.active === page.componentName ? 'true' : null}
+          aria-current={props.active === page.componentName ? 'page' : null}
+          onmouseenter={cursorSfx}
+          onfocus={cursorSfx}
+          onclick={confirmSfx}
+        >{t("newspaper.nav." + page.componentName)}</a>
+      </li>
+    </ul>
+
+    <hr class="mako-divider" />
+
+    <ul class="mako-list">
+      <li>
+        <button
+          type="button"
+          class="mako-list-item"
+          data-sound-toggle
+          aria-pressed={state.soundEnabled ? 'true' : 'false'}
+          onmouseenter={cursorSfx}
+          onfocus={cursorSfx}
+          onclick={toggleSound}
+        >
+          {t("ff7.menu.sound")}<span class="ff7-sound-state">{state.soundEnabled ? 'ON' : 'OFF'}</span>
+        </button>
+      </li>
+      <li>
+        <button
+          type="button"
+          class="mako-list-item"
+          onmouseenter={cursorSfx}
+          onfocus={cursorSfx}
+          onclick={toNewspaper}
+        >
+          {t("ff7.menu.toNewspaper")}
+        </button>
+      </li>
+      <li>
+        <button
+          type="button"
+          class="mako-list-item"
+          lang={otherLocale()}
+          onmouseenter={cursorSfx}
+          onfocus={cursorSfx}
+          onclick={switchLocale}
+        >
+          {t("ff7.menu.otherLanguage")}
+        </button>
+      </li>
+    </ul>
+  </nav>
+
+  <script>
+    import i18nStore from '@/stores/i18n-store';
+    import themeStore from '@/stores/theme-store';
+    import soundStore from '@/stores/sound-store';
+
+    export default {
+      state: {
+        soundEnabled: soundStore.enabled,
+      },
+      onMounted() {
+        this._onSoundChanged = () => this.update({ soundEnabled: soundStore.enabled });
+        soundStore.on('sound-changed', this._onSoundChanged);
+      },
+      onBeforeUnmount() {
+        soundStore.off('sound-changed', this._onSoundChanged);
+      },
+      cursorSfx() {
+        soundStore.sfx('cursor');
+      },
+      confirmSfx() {
+        soundStore.sfx('confirm');
+      },
+      toggleSound() {
+        soundStore.toggle();
+        soundStore.sfx('confirm');
+      },
+      otherLocale() {
+        return i18nStore.currentLocale === 'ja' ? 'en' : 'ja';
+      },
+      switchLocale() {
+        soundStore.sfx('confirm');
+        i18nStore.setLocale(this.otherLocale());
+      },
+      toNewspaper() {
+        themeStore.setTheme('newspaper');
+      },
+    }
+  </script>
+
+  <style>
+    :host {
+      display: block;
+    }
+
+    .ff7-command {
+      /* 指カーソル (左 -38px) がウィンドウ内に収まるよう左を広めに取る */
+      padding: 14px 14px 14px 40px;
+    }
+
+    .mako-list-item {
+      width: 100%;
+      padding-top: 4px;
+      padding-bottom: 4px;
+      text-decoration: none;
+    }
+
+    .mako-list-item[data-selected] {
+      color: var(--mako-ink-yellow);
+    }
+
+    .ff7-sound-state {
+      margin-left: auto;
+      color: var(--mako-ink-label);
+    }
+
+    .mako-divider {
+      margin: 10px -12px 10px -38px;
+    }
+  </style>
+</ff7-command-menu>
